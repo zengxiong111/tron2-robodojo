@@ -13,8 +13,8 @@ from tron2_robodojo import check_rgbd as check
 
 
 def boxes(q, sliders):
-    # Synthetic upward translation. Put the palm to one side, clear of both fingers.
-    return [(np.array([x, 0.0, q[0]]), np.eye(3), np.array([0.025, 0.025, 0.02])) for x in (0.22, -0.06, 0.06)]
+    # Synthetic vertical and lateral translation. Put the palm clear of both fingers.
+    return [(np.array([x + q[1], 0.0, q[0]]), np.eye(3), np.array([0.025, 0.025, 0.02])) for x in (0.22, -0.06, 0.06)]
 
 
 class RGBDTests(unittest.TestCase):
@@ -79,6 +79,35 @@ class RGBDTests(unittest.TestCase):
         depth[10, 10] += 0.001
         with self.assertRaisesRegex(ValueError, "finger depth"):
             self.run_check()
+
+    def test_failed_lateral_controls_keep_all_frames_and_fail_cli(self):
+        # Slide the fingers six pixels sideways without lifting. Their top faces overlap
+        # the old image by more than half, so a previous-depth median cannot separate them.
+        for i in (1, 3):
+            frame = self.files[f"frame-{check.STEPS[i]:04d}"]
+            previous = self.files[f"frame-{check.STEPS[i - 1]:04d}"]
+            frame["q"][0] = previous["q"][0]
+            frame["q"][1] = 6 * (1.765 - frame["q"][0] - 0.02) / 300
+            frame["depth"] = np.roll(previous["depth"], 6, axis=1)
+            sample = self.record["samples"][i]
+            sample.update(q=frame["q"][:7].tolist(), pad_midpoint=[frame["q"][1], 0, frame["q"][0]])
+
+        with self.assertRaises(check.StaleControlFailure) as failure:
+            self.run_check()
+        with TemporaryDirectory() as folder:
+            out = Path(folder) / "check.json"
+            with patch.object(check, "audit", side_effect=failure.exception), patch(
+                "sys.argv", ["check_rgbd", folder, "--out", str(out)]
+            ), patch("sys.stderr"), self.assertRaises(SystemExit) as exit_info:
+                check.main()
+            self.assertNotEqual(exit_info.exception.code, 0)
+            result = json.loads(out.read_text())
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["failed_control_steps"], [400, 1200])
+        self.assertEqual([row["step"] for row in result["frames"]], list(check.STEPS))
+        self.assertIsNone(result["frames"][0]["previous_hits_1mm"])
+        self.assertGreater(result["frames"][1]["previous_hits_1mm"], result["frames"][1]["finger"]["count"] / 2)
+        self.assertGreater(result["frames"][-1]["previous_depth_p50_mm"], 5)
 
     def test_flattened_scene_and_reused_color(self):
         f = self.files["frame-0400"]

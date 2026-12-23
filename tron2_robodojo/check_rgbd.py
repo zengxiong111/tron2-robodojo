@@ -34,6 +34,14 @@ TABLE_Z = 0.765
 MIN_HIT_FRACTION = 0.75
 
 
+class StaleControlFailure(ValueError):
+    """Keep all frame diagnostics when one or more motion controls fail."""
+
+    def __init__(self, report):
+        self.report = report
+        super().__init__(f"stale-frame control did not discriminate at steps {report['failed_control_steps']}")
+
+
 def require(ok, reason):
     if not ok:
         raise ValueError(reason)
@@ -186,6 +194,7 @@ def audit(folder, xml):
     seen = {}
     previous = previous_midpoint = None
     controls = []
+    failed_controls = []
     for record in report["frames"]:
         step = record["step"]
         sample = samples[step]
@@ -244,33 +253,41 @@ def audit(folder, xml):
             finger=stats(errors),
             fk_midpoint_mm=float(fk_error),
             finger_hits_1mm=hits,
+            previous_hits_1mm=None,
             nearer_misses=int(np.sum(delta <= -1)),
             farther_misses=int(np.sum(delta >= 1)),
         )
         if previous is not None:
             stale = 1000 * np.abs(previous[v, u] - expected)
+            row["previous_hits_1mm"] = int(np.sum(stale < 1))
             row["previous_depth_p50_mm"] = float(np.median(stale))
             row["midpoint_delta_mm"] = float(1000 * np.linalg.norm(midpoint - previous_midpoint))
             if row["midpoint_delta_mm"] >= 15:
-                require(np.median(stale) > 5, f"stale-frame control did not discriminate at step {step}")
                 controls.append(step)
+                if row["previous_depth_p50_mm"] <= 5:
+                    failed_controls.append(step)
         previous, previous_midpoint = depth, midpoint
         tables.append(table)
         fingers.append(errors)
         rows.append(row)
 
-    require(len(controls) >= 2, "insufficient movement for stale-frame controls")
-    return dict(
-        status="passed",
+    result = dict(
+        status="failed" if failed_controls else "passed",
         scope="fixed camera, layout 0, image-plane depth",
         frames=rows,
         motion_control_steps=controls,
+        failed_control_steps=failed_controls,
         has_sim_timestamps="capture_time_s" in report["frames"][0],
         table=stats(np.concatenate(tables)),
         finger=stats(np.concatenate(fingers)),
         finger_hits_1mm=sum(r["finger_hits_1mm"] for r in rows),
         max_fk_midpoint_mm=max(r["fk_midpoint_mm"] for r in rows),
     )
+    if failed_controls:
+        result["error"] = StaleControlFailure.__name__
+        raise StaleControlFailure(result)
+    require(len(controls) >= 2, "insufficient movement for stale-frame controls")
+    return result
 
 
 def main():
@@ -285,6 +302,9 @@ def main():
     args.out.parent.mkdir(parents=True, exist_ok=True)
     try:
         report = audit(args.folder, args.xml)
+    except StaleControlFailure as exc:
+        args.out.write_text(json.dumps(exc.report, indent=2, allow_nan=False) + "\n")
+        parser.error(str(exc))
     except (OSError, ValueError, TypeError, KeyError, ImportError, RuntimeError) as exc:
         args.out.write_text(json.dumps(dict(status="failed", error=type(exc).__name__)) + "\n")
         parser.error(str(exc))
