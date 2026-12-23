@@ -1,0 +1,24 @@
+name: TRON2 host tests
+on:
+  push:
+    branches: [tron2]
+  pull_request:
+    branches: [tron2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: zengxiong111/tron2-mani-sim
+          ref: 4314769dd67dfd06c1c87b743c828fc47d598400
+          path: sim
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+      - run: python -m pip install ./sim
+      - run: python -m unittest discover -s tests/tron2 -v

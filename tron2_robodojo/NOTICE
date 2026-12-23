@@ -1,0 +1,16 @@
+TRON2-Mani-Sim
+Copyright 2026 TRON2-Mani-Sim contributors
+
+This project provides an independently authored simulation adapter for the
+LimX Dynamics TRON 2 V2.8.7 main software. The original firmware, controller
+libraries and robot description are obtained from LimX Dynamics separately.
+They retain their respective ownership and licensing terms.
+
+LimX Dynamics firmware release information:
+https://www.limxdynamics.com/zh/documents/920624900388032512
+
+The TRON2 integration under tron2_robodojo/ and tests/tron2/ is derived
+from examples/ and tests/ in TRON2-Mani-Sim at ae723aa543628de2c8ece5b66f2271ccb031f43e.
+The port adds an external policy callback, configurable paths and standalone
+tests. These additions use Apache-2.0. The original RoboDojo files retain
+their MIT license in the root LICENSE.

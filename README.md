@@ -1,3 +1,7 @@
+> **TRON2 fork** · [Setup, tests and limits / 中文接入说明](TRON2.zh-CN.md)
+>
+> RoboDojo General Pickup with the stock TRON2 controller, a two-finger gripper and a 25 Hz policy callback. The upstream README follows.
+
 <div align="center">
 
 <img src="https://media.luminis-sim.com/media/challenge/posters/robodojo_logo.png"></img>

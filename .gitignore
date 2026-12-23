@@ -22,3 +22,9 @@ ignore/
 .cursor/
 .claude/
 Untitled
+
+# Local TRON2 simulation output and private runtime
+/results/
+/runtime/
+.venv/
+MUJOCO_LOG.TXT
