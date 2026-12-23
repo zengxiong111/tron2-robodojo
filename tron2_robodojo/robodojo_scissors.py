@@ -9,12 +9,11 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import numpy as np
-
 from tron2_sim import JointTrajectory, ResetSpec, VMPool, WristLimit
-from tron2_sim.gripper import add_parallel_gripper
 from tron2_sim.backends.lab_model import FINGERS
-from .robodojo_control import run_general_pickup
+from tron2_sim.gripper import add_parallel_gripper
 
+from .robodojo_control import run_general_pickup
 
 PADS = ("grip_a", "grip_b")
 
@@ -99,9 +98,12 @@ class PickupCommands:
         return {"gripper": gripper, "arm": arm}
 
 
-def drive(env, adapter, report, runtime_dir, policy, camera=None):
+def drive(env, adapter, report, runtime_dir, policy, camera=None, *, source):
     import torch
 
+    from .scissor_guard import LiftGuard
+
+    guard = LiftGuard(source, env.scene_manager.config["env0"]["Table"])
     robot = adapter.articulation
     data = robot.data
     pads = [robot.joint_names.index(k) for k in PADS]
@@ -155,7 +157,13 @@ def drive(env, adapter, report, runtime_dir, policy, camera=None):
         command = commands.decide(frame, sliders)
         trace[-1]["action"] = command
         if command["arm"] == "lift":
-            motion = runtime.submit_trajectory(path, observed=frame)
+            validator = guard.validator(sliders)
+            report["lift_preflight"] = dict(**guard.details, step=int(frame.step_id), sliders_m=sliders.tolist(),
+                                            max_dt_s=validator.max_dt_s, max_step_rad=validator.max_step_rad,
+                                            status="pending")
+            motion = runtime.submit_trajectory(path, observed=frame, path_validator=validator,
+                                                require_path_validator=True)
+            report["lift_preflight"]["status"] = "passed"
         if motion is not None and motion.done() and not motion.result().reached:
             raise RuntimeError(f"lift motion failed: {motion.result().status}")
 

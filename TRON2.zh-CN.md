@@ -10,6 +10,12 @@
 
 原场景采用布局 0，夹爪从已对准剪刀的位置开始。只验证夹闭和抬升。原生判分在目标升高严格超过 10 cm 时立即结束，清理会话时未执行完的指令会标记为 `reset/episode_ended`。判断任务成功看 `episode.done`、`episode.success` 和 `episode.reward`。附加指标 `pickup_passed` 还要求其他物体的采样升高量不超过 5 cm。传感器、任意目标定位、双臂自碰撞与共享世界多环境复位没有在此处验收。
 
+## 上抬前的检查
+
+新版本的 `--pickup` 需要 MuJoCo Python 包，Ubuntu 实测用 3.14.0。[检查器](tron2_robodojo/scissor_guard.py)单独读取已经放置好的 DACH 模型、布局 0 的固定桌面和发令时实测的两指行程。检查器只计算几何，Isaac Lab 负责物理。提交上抬动作前，原有 PathValidator 检查两腕联合限位、双臂之间及手臂与桌面的间距，要求留出 1 mm。碰撞采样的最大时间间隔为 10 ms，单轴最大步幅为 0.01 rad。检查不覆盖两采样点之间的连续碰撞、同一手臂内部、持物和桌面杂物，也未计入执行时跟踪误差。
+
+[带相机和模型的复测](validation/guarded-pickup-5080.json)在第 4,240 步执行预检，记录 `lift_preflight.status=passed`，控制器不再把联合腕限位与碰撞列为未检查项。5,800 步时剪刀升高 100.032 mm，官方奖励为 1。之前无相机的基线和第一批视觉试验早于此次接入。运行[模型回归](tests/tron2/test_scissor_guard.py)需设置 `TRON2_RUNTIME` 并准备 DACH。开口、中间及接近闭合三种手指行程的轨迹通过，穿桌、双臂交叉碰撞及右腕越界的反例均被拒绝。
+
 ## 在 Ubuntu 主机复现
 
 准备好 Isaac Lab 2.3.0、Isaac Sim 5.1、`isaaclab_tasks` 和 QEMU。下面在同一个 Bash 会话中操作。已有相应目录时跳过克隆。使用 [TRON2-Mani-Sim 4314769](https://github.com/zengxiong111/tron2-mani-sim/tree/4314769dd67dfd06c1c87b743c828fc47d598400) 提供的模型导入接口。

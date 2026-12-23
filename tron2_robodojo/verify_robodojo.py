@@ -250,7 +250,7 @@ def _trial(app, args, source, report, policy):
                 from .rgbd import Capture
                 camera = Capture(env, args.out, report)
             try:
-                drive(env, adapter, report, args.runtime, policy, camera)
+                drive(env, adapter, report, args.runtime, policy, camera, source=source)
             finally:
                 if camera is not None:
                     camera.close()
