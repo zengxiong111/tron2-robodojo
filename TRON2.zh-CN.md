@@ -2,6 +2,8 @@
 
 本分支基于 Fast-RUA 指定的 [RoboDojo 09bd5f5](https://github.com/RoboDojo-Benchmark/RoboDojo/tree/09bd5f5e762b949f5858ece31347ce62057b3a5e)。上游原来的 X5 任务入口保持原样。[TRON2 启动器](tron2_robodojo/verify_robodojo.py)在自己的进程中注册 DACH_TRON2A 的左右臂，两侧共用一个固定基座的 Articulation，使用原生 General Pickup 的复位、场景稳定性检查与奖励。
 
+后续的[固定相机与 SAM3 实测](VISION.zh-CN.md)提供首末帧、时钟和深度复核、遮挡对照与命令。下文保留无相机配置的原始记录。
+
 ## 复测结果
 
 2026 年 12 月 23 日，在 Ubuntu RTX 5080 主机上从本分支目录加载任务，使用 Isaac Lab 2.3.0、Isaac Sim 5.1.0、CPU PhysX、QEMU TCG 和原厂 V2.8.7 Arm 控制器。[单次实测](validation/pickup-5080.json)共 2,360 个物理步，剪刀抬高 100.082 mm，第 59 次判分得到奖励 1。8 个干扰物在 25 Hz 检查点的最大升高量约为 0.00012 mm。进程正常退出。Ubuntu 主机的 18 项适配测试也全部通过。

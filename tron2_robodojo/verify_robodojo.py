@@ -4,7 +4,7 @@
 
 Use Isaac Lab 2.3, the Fast-RUA checkout of RoboDojo with its official
 arx_x5/0/general_pickup_0.json assets, and the prepared DACH QEMU guest.
-This is a no-camera bidirectional arm test. Its success criterion is kept
+Use --rgbd with --pickup to capture a fixed external camera. Control checks remain
 separate from the official episode result for picking up the scissors.
 """
 
@@ -207,13 +207,21 @@ def _trial(app, args, source, report, policy):
 
     # Like Fast-RUA, drive the controller in-process, without a policy socket.
     eval_env.WsModelClient = lambda **kw: SimpleNamespace(call=lambda **kw: None)
-    env = eval_env.create_eval_env(_config(root, args.device, args.pickup), app)
+    config = _config(root, args.device, args.pickup)
+    if args.rgbd:
+        config.sim.use_fabric = True
+    env = eval_env.create_eval_env(config, app)
     try:
         env.robot_action_dim_info = dict(arm_dim=[7, 7], ee_dim=[2 if args.pickup else 1, 1])
         if Path(env.seed_manager.seed_info[0]["scene_layout"]).resolve() != (root / LAYOUT).resolve():
             raise RuntimeError("unexpected layout 0")
         print("Resetting General Pickup with verified assets", flush=True)
-        env.reset(seed=[0])
+        if args.rgbd:
+            from .rgbd import offline_stand
+            with offline_stand(root, source.parent):
+                env.reset(seed=[0])
+        else:
+            env.reset(seed=[0])
         host = getattr(env.sim, "unwrapped", env.sim)
         robot = host.scene["robot0"]
         if not robot.is_fixed_base:
@@ -237,7 +245,15 @@ def _trial(app, args, source, report, policy):
                                   effort_limits=effort, velocity_limits=speed,
                                   clock=lambda: host.sim.current_time_step_index * .001)
         if args.pickup:
-            drive(env, adapter, report, args.runtime, policy)
+            camera = None
+            if args.rgbd:
+                from .rgbd import Capture
+                camera = Capture(env, args.out, report)
+            try:
+                drive(env, adapter, report, args.runtime, policy, camera)
+            finally:
+                if camera is not None:
+                    camera.close()
         else:
             _drive(env, adapter, report, args.runtime)
     finally:
@@ -250,12 +266,16 @@ def main():
     parser.add_argument("--runtime", type=Path, help="TRON2 runtime directory (default $TRON2_RUNTIME or runtime)")
     parser.add_argument("--xml", type=Path, help="DACH XML, defaults to the prepared model in --runtime")
     parser.add_argument("--device", default="cpu")
+    parser.add_argument("--rgbd", action="store_true")
     parser.add_argument("--pickup", action="store_true", help="try the pre-aligned scissors grasp")
     parser.add_argument("--out", type=Path, default=Path("results/dojo"))
-    return _launch(parser.parse_args(), None)
+    args = parser.parse_args()
+    if args.rgbd and not args.pickup:
+        parser.error("--rgbd requires --pickup")
+    return _launch(args, None)
 
 
-def run_pickup(policy, *, out, robodojo=None, xml=None, device="cpu", runtime=None):
+def run_pickup(policy, *, out, robodojo=None, xml=None, device="cpu", runtime=None, rgbd=False):
     """Run one pre-aligned episode in a fresh process.
 
     policy(obs) is synchronous at 25 Hz. obs contains step (1 ms units),
@@ -267,7 +287,7 @@ def run_pickup(policy, *, out, robodojo=None, xml=None, device="cpu", runtime=No
     Read out/result.json after the process exits. Kit may exit on app.close().
     """
     args = SimpleNamespace(robodojo=ROOT if robodojo is None else Path(robodojo),
-                           out=Path(out), xml=xml, device=device, pickup=True, runtime=runtime)
+                           out=Path(out), xml=xml, device=device, pickup=True, runtime=runtime, rgbd=rgbd)
     if not callable(policy):
         raise TypeError("expected a callable pickup policy")
     return _launch(args, policy)
@@ -299,8 +319,8 @@ def _launch(args, policy):
             except PackageNotFoundError:
                 report[package] = "unknown"
         # Load Replicator and its schemas at startup, before Kit constructs the
-        # stage. No camera, annotator or video stream is requested in _config.
-        launcher = AppLauncher(headless=True, device=args.device,
+        # stage. The optional external RGB-D camera is attached after reset.
+        launcher = AppLauncher(headless=True, device=args.device, enable_cameras=args.rgbd,
                                kit_args="--/app/extensions/registryEnabled=false "
                                         "--enable isaacsim.sensors.camera --enable isaacsim.replicator.behavior")
         app = launcher.app

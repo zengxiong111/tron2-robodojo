@@ -1,0 +1,155 @@
+{
+  "status": "passed",
+  "scope": "fixed camera, layout 0, image-plane depth",
+  "frames": [
+    {
+      "step": 0,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 742,
+        "p50_mm": 0.0004167607271510221,
+        "p95_mm": 0.0008860349943740075
+      },
+      "fk_midpoint_mm": 0.00022605655634432936,
+      "finger_hits_1mm": 741,
+      "nearer_misses": 1,
+      "farther_misses": 0
+    },
+    {
+      "step": 400,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 621,
+        "p50_mm": 0.0005801494079582525,
+        "p95_mm": 33.92715034152993
+      },
+      "fk_midpoint_mm": 0.00039282222626058945,
+      "finger_hits_1mm": 554,
+      "nearer_misses": 67,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 26.1471640521902,
+      "midpoint_delta_mm": 0.07271963766120536
+    },
+    {
+      "step": 800,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 621,
+        "p50_mm": 0.000719025147866148,
+        "p95_mm": 33.85848809305725
+      },
+      "fk_midpoint_mm": 0.00044380561165308536,
+      "finger_hits_1mm": 554,
+      "nearer_misses": 67,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 0.0405190862731164,
+      "midpoint_delta_mm": 0.01734388220123734
+    },
+    {
+      "step": 1200,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 630,
+        "p50_mm": 0.0006679530256681332,
+        "p95_mm": 31.825033646996108
+      },
+      "fk_midpoint_mm": 0.00042575639791814836,
+      "finger_hits_1mm": 567,
+      "nearer_misses": 63,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 0.35257803223309736,
+      "midpoint_delta_mm": 3.4138328656962202
+    },
+    {
+      "step": 1600,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 674,
+        "p50_mm": 0.00031969441061097115,
+        "p95_mm": 26.528379061743852
+      },
+      "fk_midpoint_mm": 0.0002129361710812541,
+      "finger_hits_1mm": 606,
+      "nearer_misses": 68,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 22.84922436211739,
+      "midpoint_delta_mm": 21.641099180784423
+    },
+    {
+      "step": 2000,
+      "table": {
+        "count": 14692,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 765,
+        "p50_mm": 0.0006056424474154554,
+        "p95_mm": 22.521193270267386
+      },
+      "fk_midpoint_mm": 0.00038117860885778133,
+      "finger_hits_1mm": 694,
+      "nearer_misses": 71,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 24.615613872266294,
+      "midpoint_delta_mm": 38.40145396345167
+    },
+    {
+      "step": 2320,
+      "table": {
+        "count": 14636,
+        "p50_mm": 5.0411056551347144e-05,
+        "p95_mm": 0.00011664121413179629
+      },
+      "finger": {
+        "count": 855,
+        "p50_mm": 0.00026919903484134977,
+        "p95_mm": 19.249206837219006
+      },
+      "fk_midpoint_mm": 0.00022978166544667647,
+      "finger_hits_1mm": 786,
+      "nearer_misses": 69,
+      "farther_misses": 0,
+      "previous_depth_p50_mm": 23.68624935263053,
+      "midpoint_delta_mm": 32.73710017534052
+    }
+  ],
+  "motion_control_steps": [
+    1600,
+    2000,
+    2320
+  ],
+  "has_sim_timestamps": true,
+  "table": {
+    "count": 102788,
+    "p50_mm": 5.0411056551347144e-05,
+    "p95_mm": 0.00011664121413179629
+  },
+  "finger": {
+    "count": 4908,
+    "p50_mm": 0.0005217393392320524,
+    "p95_mm": 22.762160541031502
+  },
+  "finger_hits_1mm": 4502,
+  "max_fk_midpoint_mm": 0.00044380561165308536
+}

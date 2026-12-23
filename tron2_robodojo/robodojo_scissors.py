@@ -99,7 +99,7 @@ class PickupCommands:
         return {"gripper": gripper, "arm": arm}
 
 
-def drive(env, adapter, report, runtime_dir, policy):
+def drive(env, adapter, report, runtime_dir, policy, camera=None):
     import torch
 
     robot = adapter.articulation
@@ -150,6 +150,8 @@ def drive(env, adapter, report, runtime_dir, policy):
             print("Pickup", frame.step_id, "jaw travel", sliders, "pad midpoint",
                   np.round(trace[-1]["pad_midpoint"], 5), "target", np.round(trace[-1]["scissors_xyz"], 5),
                   flush=True)
+        if camera is not None:
+            camera.save(frame, trace[-1]["pad_midpoint"])
         command = commands.decide(frame, sliders)
         trace[-1]["action"] = command
         if command["arm"] == "lift":
