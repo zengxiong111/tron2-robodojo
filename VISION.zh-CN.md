@@ -31,6 +31,37 @@
 
 可见点高度变化 96.345 mm，同期刚体原点变化 96.415 mm。末帧的两个候选和手腕遮挡使目标身份存在不确定性。此对照不能推算定位精度或多场景成功率。[颜色基线](validation/sam3-5080/color-0000.json)只找到了部分手柄，没有用它指挥抓取。模型联测只在首帧有唯一合格检测时放行动作。
 
+## 用实测手指位置判断剪刀是否在指间
+
+[空间判断器](tron2_robodojo/spatial.py)只读取 SAM3 的三维可见点、候选质量、同一步的左臂角度、指行程和两指中点。它用独立的正运动学模型计算两指的实际内侧面，再把点投影到手指坐标系。判断随手指姿态变化，不依赖仿真器给出的剪刀位姿。适用范围是本布局下的张开夹爪与单个薄物体。
+
+| 返回值 | 判断 | 两轮抓取如何处理 |
+| --- | --- | --- |
+| `inside` | 三轴余量都超过缓冲距离 | 允许模型决定是否闭爪 |
+| `above` | 点在指尖下方，夹爪高于目标 | 只允许保持张开 |
+| `ambiguous` | 临界、横向偏离、手指姿态异常或检测不可靠 | 保持张开，不请求第一轮模型决策 |
+
+要求只有一个候选、得分至少 0.35、实测中点与正运动学偏差小于 1 mm。每个方向的缓冲距离为 2 mm 加中点偏差，再加可见点与估计中心之间的距离。2 mm 是为当前场景选取的保守值，未通过真实相机标定。单个可见点只能判定局部几何关系，不能证明接触或持物稳定。
+
+在已记录的空手抬升中，第 0 步的点位于指尖内侧 4.36 mm，第 4,400 步距边界约 0.35 mm，被判为不确定。第 7,600 步的点低于指尖 130.67 mm。模型原始判断、几何拦截和两次执行反馈见 [Fast-RUA 两轮实测](https://github.com/zengxiong111/tron2-fast-rua/blob/tron2/TURNS.zh-CN.md)。旧版单次动作基线仍可独立运行。
+
+从下节已配置的环境复核一帧，运行前确保定位文件和相机记录来自同一次采集。正式执行还会在 Fast-RUA 端验证图像摘要和回合编号。
+
+```python
+import json
+import os
+from pathlib import Path
+from tron2_robodojo.check_rgbd import make_fk
+from tron2_robodojo.spatial import classify
+from tron2_sim.backends import MODEL_XML
+
+folder = Path("validation/sam3-5080")
+sample = json.loads((folder / "result.json").read_text())["samples"][0]
+location = json.loads((folder / "sam3-0000.json").read_text())
+fk = make_fk(Path(os.environ["TRON2_RUNTIME"]) / MODEL_XML["dach"].relative_to("runtime"))
+print(classify(location, sample, fk))
+```
+
 ## 复现
 
 先按[准备步骤](TRON2.zh-CN.md)设置 `TRON2_RUNTIME` 和 `PYTHONPATH`。从本仓库的 `tron2` 分支运行。采集需要 Pillow 和 Kit，几何检查另需 MuJoCo 及准备好的模型。可将下列几何检查的输入替换成新生成的目录。
