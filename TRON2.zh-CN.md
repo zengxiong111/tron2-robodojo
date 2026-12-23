@@ -10,7 +10,7 @@
 
 [宿主循环](tron2_robodojo/robodojo_control.py)每步写入力矩和夹爪目标，调用一次 `env.sim_step()`，再读回关节状态。每 40 步调用一次策略并判分。[固定相机](tron2_robodojo/rgbd.py)按独立的采样计划保存 RGB-D，采图时物理步号保持不变。
 
-[相机与 SAM3 实测](VISION.zh-CN.md)记录了深度复核和遮挡对照。[Fast-RUA 框架图](https://github.com/zengxiong111/tron2-fast-rua/blob/tron2/docs/tron2/architecture.svg)展示视觉模式如何使用首帧返回动作。下文的脚本基线未启用相机。
+[相机与 SAM3 实测](VISION.zh-CN.md)记录了深度复核和遮挡对照。[Fast-RUA 两轮框架图](https://github.com/zengxiong111/tron2-fast-rua/blob/tron2/docs/tron2/turns.svg)和[执行记录](https://github.com/zengxiong111/tron2-fast-rua/blob/tron2/TURNS.zh-CN.md)展示如何在闭爪后重新观测，再决定是否抬升。下文的脚本基线未启用相机。
 
 ## 复测结果
 

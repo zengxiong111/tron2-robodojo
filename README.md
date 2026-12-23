@@ -6,7 +6,7 @@
 
 [![TRON2 simulation loop. Gripper targets go directly to Isaac Lab. A checked lift passes through the stock controller and the simulation adapter. Joint feedback closes the loop.](docs/tron2/architecture.svg)](docs/tron2/architecture.svg)
 
-[Control loop](tron2_robodojo/robodojo_control.py) · [Lift checks](tron2_robodojo/scissor_guard.py) · [Camera](tron2_robodojo/rgbd.py) · [Finger geometry](tron2_robodojo/spatial.py) · [Fast-RUA architecture](https://github.com/zengxiong111/tron2-fast-rua/blob/tron2/docs/tron2/architecture.svg)
+[Control loop](tron2_robodojo/robodojo_control.py) · [Lift checks](tron2_robodojo/scissor_guard.py) · [Camera](tron2_robodojo/rgbd.py) · [Finger geometry](tron2_robodojo/spatial.py) · [Two-turn decisions](https://github.com/zengxiong111/tron2-fast-rua/blob/tron2/docs/tron2/turns.svg)
 
 ---
 
