@@ -2,7 +2,15 @@
 
 本分支基于 Fast-RUA 指定的 [RoboDojo 09bd5f5](https://github.com/RoboDojo-Benchmark/RoboDojo/tree/09bd5f5e762b949f5858ece31347ce62057b3a5e)。上游原来的 X5 任务入口保持原样。[TRON2 启动器](tron2_robodojo/verify_robodojo.py)在自己的进程中注册 DACH_TRON2A 的左右臂，两侧共用一个固定基座的 Articulation，使用原生 General Pickup 的复位、场景稳定性检查与奖励。
 
-后续的[固定相机与 SAM3 实测](VISION.zh-CN.md)提供首末帧、时钟和深度复核、遮挡对照与命令。下文保留无相机配置的原始记录。
+## 仿真与控制框架
+
+[![TRON2 仿真与控制框架图。夹爪位置目标直接写入 Isaac Lab，抬升轨迹经预检后送入原厂控制器，仿真适配层写入力矩并回传关节状态。](docs/tron2/architecture.svg)](docs/tron2/architecture.svg)
+
+[场景启动器](tron2_robodojo/verify_robodojo.py)在布局 0 中加载双臂和剪刀。[动作分发](tron2_robodojo/robodojo_scissors.py)把夹爪位置目标与手臂轨迹分开处理。只有发起抬升时才调用[轨迹预检](tron2_robodojo/scissor_guard.py)。
+
+[宿主循环](tron2_robodojo/robodojo_control.py)每步写入力矩和夹爪目标，调用一次 `env.sim_step()`，再读回关节状态。每 40 步调用一次策略并判分。[固定相机](tron2_robodojo/rgbd.py)按独立的采样计划保存 RGB-D，采图时物理步号保持不变。
+
+[相机与 SAM3 实测](VISION.zh-CN.md)记录了深度复核和遮挡对照。[Fast-RUA 框架图](https://github.com/zengxiong111/tron2-fast-rua/blob/tron2/docs/tron2/architecture.svg)展示视觉模式如何使用首帧返回动作。下文的脚本基线未启用相机。
 
 ## 复测结果
 

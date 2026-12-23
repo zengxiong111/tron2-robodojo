@@ -1,6 +1,14 @@
 > **TRON2 fork** · [Setup / 中文接入说明](TRON2.zh-CN.md) · [RGB-D and SAM3 / 视觉实测](VISION.zh-CN.md)
 >
-> RoboDojo General Pickup with the stock TRON2 controller, a two-finger gripper and a 25 Hz policy callback. The upstream README follows.
+> The TRON2 controller drives the arms in RoboDojo General Pickup. Isaac Lab advances physics in 1 ms steps. The policy and reward run every 40 steps.
+
+## TRON2 architecture · 仿真与控制框架
+
+[![TRON2 simulation loop. Gripper targets go directly to Isaac Lab. A checked lift passes through the stock controller and the simulation adapter. Joint feedback closes the loop.](docs/tron2/architecture.svg)](docs/tron2/architecture.svg)
+
+[Control loop](tron2_robodojo/robodojo_control.py) · [Lift checks](tron2_robodojo/scissor_guard.py) · [Camera](tron2_robodojo/rgbd.py) · [Fast-RUA architecture](https://github.com/zengxiong111/tron2-fast-rua/blob/tron2/docs/tron2/architecture.svg)
+
+---
 
 <div align="center">
 

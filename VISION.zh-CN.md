@@ -1,5 +1,7 @@
 # TRON2 固定相机与剪刀定位
 
+[仿真与控制框架图](docs/tron2/architecture.svg) · [接入说明与源码入口](TRON2.zh-CN.md)
+
 2026 年 12 月 23 日，在 Ubuntu RTX 5080 上用 Isaac Lab 2.3.0、Isaac Sim 5.1 和 CPU PhysX 运行 General Pickup 布局 0。采集一次带时间戳的脚本抓取，另用一次较早的独立抓取评估 SAM3 遮挡影响。Fast-RUA 从同一回合的首帧发出动作的实验，见[模型端记录](https://github.com/zengxiong111/tron2-fast-rua/blob/tron2/VISION.zh-CN.md)。
 
 | 张开夹爪，0.00 s | 夹持抬升，2.32 s |
